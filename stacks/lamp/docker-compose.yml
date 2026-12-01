@@ -1,0 +1,22 @@
+services:
+  lamp:
+    build:
+      context: .
+      args:
+        DOCKERHUB_USER: druemol2312
+    image: druemol2312/lamp:1.0
+    container_name: lamp
+    restart: unless-stopped
+    volumes:
+      - lamp_datos:/var/lib/mysql
+    networks:
+      - proxy
+    ports:
+      - "127.0.0.1:8080:80"   # solo para pruebas locales; el acceso público es por NPM
+
+volumes:
+  lamp_datos:
+
+networks:
+  proxy:
+    external: true

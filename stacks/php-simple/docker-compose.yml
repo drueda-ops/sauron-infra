@@ -1,0 +1,14 @@
+services:
+  php-simple:
+    build: .
+    image: druemol2312/php:1.0
+    container_name: php-simple
+    restart: unless-stopped
+    networks:
+      - proxy
+    ports:
+      - "127.0.0.1:8081:8080"  # solo para pruebas locales
+
+networks:
+  proxy:
+    external: true

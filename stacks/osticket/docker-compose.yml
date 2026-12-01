@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: osticket-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: osticket
+      MARIADB_USER: osticket
+      MARIADB_PASSWORD: ${OSTICKET_DB_PASSWORD}
+    volumes:
+      - ./db-data:/var/lib/mysql
+    networks:
+      - osticket_db           # red interna: solo osTicket llega a la BD
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  osticket:
+    image: ghcr.io/dtsoden/osticket:1.18.4
+    container_name: osticket
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: osticket
+      DB_USER: osticket
+      DB_PASS: ${OSTICKET_DB_PASSWORD}
+      INSTALL_NAME: "Servicio de soporte"
+      INSTALL_EMAIL: ${INSTALL_EMAIL}
+      INSTALL_URL: "https://osticket.prueba4asir.es"
+      INSTALL_SECRET: ${OSTICKET_INSTALL_SECRET}
+      ADMIN_FIRSTNAME: "Administrador"
+      ADMIN_LASTNAME: "Sistema"
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      # Revisa en tu servidor el resto de variables ADMIN_* que usaste (usuario y contraseña)
+    networks:
+      - proxy
+      - osticket_db
+
+networks:
+  proxy:
+    external: true
+  osticket_db:

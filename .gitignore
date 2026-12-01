@@ -1,0 +1,11 @@
+# Secretos
+.env
+*.pem
+# Datos de los contenedores (no se versionan)
+stacks/npm/data/
+stacks/npm/letsencrypt/
+stacks/uptime-kuma/data/
+stacks/osticket/db-data/
+# Copias de seguridad
+*.sql
+*.tar.gz
